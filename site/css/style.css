@@ -176,18 +176,17 @@ input::placeholder { color: var(--ink-4); opacity: 1; }
 .seg input:checked + span { background: var(--ink); color: var(--paper-hi); }
 .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-.field-cal { position: relative; }
 .field-cal .leap-label {
-  position: absolute;
-  top: 0;
-  right: 0;
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  margin-left: 8px;
   font-size: 12.5px;
+  font-weight: 400;
   color: var(--ink-3);
+  letter-spacing: .02em;
+  vertical-align: middle;
   cursor: pointer;
-  height: 20px;
 }
 .leap-label input { accent-color: var(--ink); width: 14px; height: 14px; margin: 0; }
 .field-cal .leap-label:has(input:disabled) { color: var(--ink-4); cursor: default; }
@@ -412,8 +411,8 @@ input:disabled, select:disabled { opacity: .45; }
 .ob-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 24px; align-items: center; gap: 10px; font-size: 13px; }
 .ob-name { letter-spacing: .06em; color: var(--ink-2); }
 .ob-name small { color: var(--ink-4); font-size: 10.5px; margin-left: 2px; }
-.ob-track { height: 7px; background: rgba(31, 27, 22, .08); position: relative; overflow: hidden; }
-.ob-fill { height: 100%; width: 0; transition: width .5s ease; }
+.ob-track { display: block; height: 8px; background: rgba(31, 27, 22, .08); position: relative; overflow: hidden; border-radius: 1px; }
+.ob-fill { display: block; height: 100%; width: 0; transition: width .5s ease; }
 .ob-row.mok .ob-fill { background: var(--el-mok); }
 .ob-row.hwa .ob-fill { background: var(--el-hwa); }
 .ob-row.to .ob-fill { background: var(--el-to); }
@@ -657,7 +656,7 @@ html.print-open, html.print-open body { overflow: hidden; }
 .sh-ohaeng { display: flex; align-items: center; gap: 2.5mm; flex-wrap: wrap; font-size: 8pt; border-top: 1px solid rgba(31, 27, 22, .34); border-bottom: 1px solid rgba(31, 27, 22, .34); padding-top: 1.2mm; padding-bottom: 1.2mm; }
 .sh-ohaeng .oh-title { font-weight: 600; letter-spacing: .12em; font-size: 8pt; margin-right: 1mm; }
 .sh-ohaeng .oh-item { display: inline-flex; align-items: center; gap: 1mm; }
-.sh-ohaeng .oh-bar { width: 11mm; height: 1.6mm; background: rgba(31, 27, 22, .12); position: relative; }
+.sh-ohaeng .oh-bar { display: inline-block; width: 11mm; height: 1.6mm; background: rgba(31, 27, 22, .12); position: relative; vertical-align: middle; }
 .sh-ohaeng .oh-bar i { position: absolute; left: 0; top: 0; bottom: 0; display: block; }
 .sh-ohaeng .oh-item.mok i { background: var(--el-mok); }
 .sh-ohaeng .oh-item.hwa i { background: var(--el-hwa); }
