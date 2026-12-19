@@ -1,0 +1,8 @@
+raw_chars/
+tmp_test/
+tmp_sheets/
+vendor_tmp/
+tmp_test/node_modules/
+.DS_Store
+__pycache__/
+*.pyc

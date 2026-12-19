@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>역림만세력 易林萬歲曆 — 사주팔자 · 대운 · 세운 · 월운</title>
+<meta name="description" content="한국천문연구원 24절기 기준 만세력. 양력·음력 생년월일시로 사주 원국, 십신, 지장간, 12운성, 신살, 대운·세운·월운을 계산하고 간명지를 A4 한 장으로 인쇄합니다. 모든 계산은 브라우저에서만 이루어집니다.">
+<meta name="theme-color" content="#f2ebda">
+<meta property="og:title" content="역림만세력 易林萬歲曆">
+<meta property="og:description" content="한국천문연구원 24절기 기준 사주 만세력. 원국·십신·지장간·12운성·신살·대운·세운·월운 계산, A4 간명지 인쇄.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/vendor/manseryeok.bundle.js" defer></script>
+<script src="js/engine.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-inner">
+    <a class="brand" href="./" aria-label="역림만세력 홈">
+      <span class="brand-name">역림만세력</span>
+      <span class="brand-hanja" lang="zh-Hant">易林萬歲曆</span>
+    </a>
+    <p class="head-note">한국천문연구원 24절기 기준 · 브라우저에서만 계산</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title">역림만세력 <span class="hero-hanja" lang="zh-Hant">易林萬歲曆</span></h1>
+    <p class="hero-lead">생년월일시를 넣으면 사주 원국·십신·지장간·12운성·신살과 대운·세운·월운을 계산합니다. 간명지는 A4 한 장으로 인쇄하거나 PDF로 저장할 수 있습니다.</p>
+    <p class="hero-sub">입력한 정보는 서버로 보내지 않고 이 브라우저 안에서만 계산합니다.</p>
+  </section>
+
+  <form id="chart-form" class="card form-card" autocomplete="off" novalidate>
+    <div class="form-grid">
+      <label class="field field-name" for="f-name">
+        <span class="field-label">이름 <em>선택</em></span>
+        <input id="f-name" name="name" type="text" maxlength="20" placeholder="예: 홍길동" enterkeyhint="done">
+      </label>
+
+      <fieldset class="field field-seg">
+        <legend class="field-label">성별</legend>
+        <div class="seg">
+          <label><input type="radio" name="gender" value="male" checked><span>남</span></label>
+          <label><input type="radio" name="gender" value="female"><span>여</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="field field-seg field-cal">
+        <legend class="field-label">달력</legend>
+        <div class="seg seg-cal">
+          <label><input type="radio" name="calendar" value="solar" checked><span>양력</span></label>
+          <label><input type="radio" name="calendar" value="lunar"><span>음력</span></label>
+        </div>
+        <label class="leap-label" for="f-leap"><input type="checkbox" id="f-leap" disabled> <span>윤달</span></label>
+      </fieldset>
+    </div>
+
+    <div class="date-grid" role="group" aria-label="생년월일시">
+      <label class="field field-year" for="f-year">
+        <span class="field-label">년</span>
+        <input id="f-year" type="number" inputmode="numeric" min="1800" max="2300" step="1" value="1990">
+      </label>
+      <label class="field" for="f-month">
+        <span class="field-label">월</span>
+        <select id="f-month"></select>
+      </label>
+      <label class="field" for="f-day">
+        <span class="field-label">일</span>
+        <select id="f-day"></select>
+      </label>
+      <label class="field" for="f-hour">
+        <span class="field-label">시</span>
+        <select id="f-hour"></select>
+      </label>
+      <label class="field" for="f-minute">
+        <span class="field-label">분</span>
+        <select id="f-minute"></select>
+      </label>
+      <label class="unknown-label" for="f-unknown">
+        <input type="checkbox" id="f-unknown"> <span>시간 모름</span>
+      </label>
+    </div>
+
+    <details class="advanced" id="advanced">
+      <summary>
+        <span class="adv-title">고급 설정</span>
+        <span class="adv-summary" id="adv-summary">보정 없음 · 조자시 · 서머타임·과거 표준시 보정</span>
+      </summary>
+      <div class="adv-body">
+        <div class="adv-grid">
+          <label class="field adv-region" for="f-region">
+            <span class="field-label">출생 지역 <em>진태양시 경도 보정</em></span>
+            <select id="f-region"></select>
+          </label>
+          <label class="field adv-eot" for="f-eot">
+            <span class="field-label">균시차 보정</span>
+            <span class="check-line"><input type="checkbox" id="f-eot" checked> <span>균시차 포함 (진태양시)</span></span>
+          </label>
+          <label class="field adv-jasi" for="f-jasi">
+            <span class="field-label">자시 구분</span>
+            <select id="f-jasi">
+              <option value="jo">조자시 — 자정 00:00 기준</option>
+              <option value="ya">야자시 — 23:00~24:00은 당일 일주, 시주 천간은 다음날</option>
+              <option value="tong">통자시 — 23:00부터 다음날</option>
+            </select>
+          </label>
+          <div class="field adv-tz">
+            <span class="field-label">과거 시간 보정</span>
+            <span class="check-line"><input type="checkbox" id="f-dst" checked> <span>서머타임 자동 보정 <em>1948~1960, 1987~1988</em></span></span>
+            <span class="check-line"><input type="checkbox" id="f-hist" checked> <span>과거 표준시(+8:30) 보정 <em>1908~1911, 1954~1961</em></span></span>
+          </div>
+        </div>
+        <p class="adv-note" id="adv-note">선택한 지역의 경도로 시각을 보정합니다. 경도 보정은 (경도 − 135°) × 4분이며, 균시차를 켜면 지구 공전에 따른 ±16분 내외의 차이를 더합니다. 연주·월주는 절입 순간을 기준으로 하므로 경도 보정과 관계없습니다.</p>
+      </div>
+    </details>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" id="btn-submit">만세력 보기</button>
+      <button type="button" class="btn btn-ghost" id="btn-reset">입력 초기화</button>
+      <span class="form-error" id="form-error" role="alert"></span>
+    </div>
+  </form>
+
+  <section id="result" class="result" aria-live="polite" hidden>
+
+    <section class="card block summary-card" id="summary-card" aria-label="입력 요약"></section>
+
+    <section class="card block" id="wonguk-card" aria-labelledby="wonguk-title">
+      <div class="block-head">
+        <h2 id="wonguk-title">사주 원국 <span>四柱原局</span></h2>
+        <p class="block-sub" id="wonguk-sub"></p>
+      </div>
+      <div id="wonguk-body"></div>
+    </section>
+
+    <section class="card block" id="luck-card" aria-labelledby="luck-title">
+      <div class="block-head">
+        <h2 id="luck-title">대운 · 세운 · 월운 <span>大運 歲運 月運</span></h2>
+        <p class="block-sub" id="luck-sub"></p>
+      </div>
+      <div id="luck-body"></div>
+    </section>
+
+    <section class="card block tools-card" id="tools-card" aria-labelledby="tools-title">
+      <div class="block-head">
+        <h2 id="tools-title">간명지 · 저장 · 복사</h2>
+      </div>
+      <div class="tool-row">
+        <button type="button" class="btn btn-primary" id="btn-print">간명지 인쇄 / PDF 보기</button>
+        <button type="button" class="btn" id="btn-copy">AI 사주 프롬프트 복사</button>
+        <button type="button" class="btn" id="btn-save">이 명식 저장</button>
+      </div>
+      <p class="tool-status" id="tool-status" role="status"></p>
+
+      <div class="saved" aria-labelledby="saved-title">
+        <div class="sub-head">
+          <h3 id="saved-title">저장된 명식</h3>
+          <p>이 브라우저에만 저장됩니다.</p>
+        </div>
+        <ul class="saved-list" id="saved-list"></ul>
+        <p class="saved-empty" id="saved-empty" hidden>저장된 명식이 없습니다. 위의 ‘이 명식 저장’을 누르면 여기에 추가됩니다.</p>
+      </div>
+    </section>
+
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="foot-brand">역림만세력 <span lang="zh-Hant">易林萬歲曆</span></p>
+    <p>계산 기준: 한국천문연구원(KASI) 24절기 절입표와 음양력 변환 데이터(manseryeok v2.0, MIT). 십신·지장간·12운성·신살·대운·세운·월운은 같은 절기 시각으로 계산합니다.</p>
+    <p>모든 계산은 이용자 브라우저 안에서 이루어집니다. 생년월일시 입력값을 서버로 전송하지 않으며, ‘저장된 명식’은 이 브라우저의 저장소(localStorage)에만 남습니다.</p>
+    <p class="foot-note">간명 결과는 전통 명리 계산 정보이며, 의료·법률·투자 등의 전문 판단을 대신하지 않습니다.</p>
+  </div>
+</footer>
+
+<!-- 간명지 미리보기 / 인쇄 레이어 -->
+<div id="print-overlay" class="print-overlay" hidden>
+  <div class="print-toolbar">
+    <span class="print-toolbar-title">간명지 미리보기 <em>A4 한 장</em></span>
+    <button type="button" class="btn btn-primary" id="btn-print-do">인쇄 / PDF 저장</button>
+    <button type="button" class="btn btn-ghost" id="btn-print-close">닫기</button>
+  </div>
+  <div class="print-scroll" id="print-scroll">
+    <div id="print-sheet" class="sheet"></div>
+  </div>
+</div>
+
+</body>
+</html>
