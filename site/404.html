@@ -8,12 +8,14 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
 <header class="site-head">
-  <div class="wrap head-inner">
+  <div class="wrap">
     <a class="brand" href="/" aria-label="역림만세력 홈">
       <span class="brand-name">역림만세력</span>
       <span class="brand-hanja" lang="zh-Hant">易林萬歲曆</span>
@@ -21,17 +23,10 @@
   </div>
 </header>
 <main class="wrap">
-  <section class="hero">
-    <h1>페이지를 찾을 수 없습니다</h1>
-    <p class="hero-lead">요청하신 주소에 해당하는 페이지가 없습니다. 주소를 확인하시거나 아래 링크로 돌아가세요.</p>
-    <p class="hero-sub"><a href="/">역림만세력 홈으로 돌아가기</a></p>
+  <section id="input-view">
+    <p style="margin:0 0 10px;font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:.06em;">페이지를 찾을 수 없습니다</p>
+    <p style="margin:0;font-size:14px;color:var(--ink-3);">주소를 확인하시거나 <a href="/" style="color:var(--bronze);">역림만세력 홈</a>으로 돌아가세요.</p>
   </section>
 </main>
-<footer class="site-foot">
-  <div class="wrap">
-    <p class="foot-brand">역림만세력 <span lang="zh-Hant">易林萬歲曆</span></p>
-    <p>모든 계산은 이용자 브라우저 안에서 이루어집니다.</p>
-  </div>
-</footer>
 </body>
 </html>

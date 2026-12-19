@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="10" fill="#f2ebda"/>
-  <rect x="5" y="5" width="54" height="54" rx="5" fill="none" stroke="#1f1b16" stroke-width="2.5"/>
-  <text x="32" y="45" text-anchor="middle" font-family="'Noto Serif KR','Noto Serif CJK KR',serif" font-size="38" font-weight="700" fill="#1f1b16">易</text>
+  <rect width="64" height="64" rx="10" fill="#F6F2E9"/>
+  <rect x="5" y="5" width="54" height="54" rx="5" fill="none" stroke="#1A1815" stroke-width="2.5"/>
+  <text x="32" y="45" text-anchor="middle" font-family="'Noto Serif KR','Noto Serif CJK KR',serif" font-size="38" font-weight="700" fill="#1A1815">易</text>
 </svg>

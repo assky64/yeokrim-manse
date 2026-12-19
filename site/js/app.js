@@ -38,10 +38,6 @@
   function glyph(hanja, cls) {
     return '<img class="glyph' + (cls ? ' ' + cls : '') + '" src="' + CHAR_SRC[hanja] + '" alt="' + hanja + '" width="320" height="320">';
   }
-  function signed(v, digits) {
-    var n = digits ? Number(v.toFixed(digits)) : Math.round(v);
-    return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + '분';
-  }
   function offsetText(lon) {
     var n = Math.round((lon - 135) * 4);
     return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + '분';
@@ -70,7 +66,7 @@
 
     html = '';
     E.REGIONS.forEach(function (r) {
-      html += opt(r.id, r.lon == null ? r.name : r.name + ' (' + offsetText(r.lon) + ')');
+      html += opt(r.id, r.lon == null ? '선택 안 함 (표준시)' : r.name + ' (' + offsetText(r.lon) + ')');
     });
     regionSel.innerHTML = html;
   }
@@ -158,12 +154,16 @@
     var r = regionById($('#f-region').value);
     $('#f-eot').disabled = r.lon == null;
     var parts = [];
-    parts.push(r.lon == null ? '보정 없음' : r.name + ' 진태양시 (' + offsetText(r.lon) + ')');
-    parts.push({ jo: '조자시', ya: '야자시', tong: '통자시' }[$('#f-jasi').value] || '조자시');
-    var tz = [];
-    if ($('#f-dst').checked) tz.push('서머타임');
-    if ($('#f-hist').checked) tz.push('과거 표준시');
-    parts.push(tz.length ? tz.join('·') + ' 보정' : '과거 시간 보정 없음');
+    if (r.lon == null) {
+      parts.push('기본 설정');
+    } else {
+      parts.push(r.name + ' 진태양시');
+    }
+    var jasi = { jo: '조자시', ya: '야자시', tong: '통자시' }[$('#f-jasi').value] || '조자시';
+    if (jasi !== '조자시') parts.push(jasi);
+    if (!$('#f-dst').checked && !$('#f-hist').checked) parts.push('과거 시간 보정 안 함');
+    else if (!$('#f-dst').checked) parts.push('서머타임 미보정');
+    else if (!$('#f-hist').checked) parts.push('과거 표준시 미보정');
     $('#adv-summary').textContent = parts.join(' · ');
   }
 
@@ -209,42 +209,20 @@
     var birth = '양력 ' + s.y + '년 ' + s.mo + '월 ' + s.d + '일 (' + s.weekday + ') ' + (c.input.unknownTime ? '시간 모름' : pad2(s.hour) + ':' + pad2(s.minute));
     var lunarText = '';
     if (c.lunar) lunarText = '음력 ' + c.lunar.year + '년 ' + (c.lunar.isLeapMonth ? '윤' : '') + c.lunar.month + '월 ' + c.lunar.day + '일' + (c.lunar.isLeapMonth ? ' (윤달)' : '');
-    var chips = [];
-    if (c.input.calendar === 'lunar') chips.push('<li class="chip-strong">음력 입력 → 양력 ' + s.y + '.' + pad2(s.mo) + '.' + pad2(s.d) + ' 변환</li>');
-    if (c.trueSolar.applied) {
-      var eff = c.effective;
-      chips.push('<li class="chip-strong">' + esc(c.region.name) + ' 진태양시 ' + signed(c.trueSolar.lonMin, 1) + (c.input.eot ? ' + 균시차 ' + signed(c.trueSolar.eotMin, 1) : ' (균시차 미적용)') + ' → ' + pad2(eff.h) + ':' + pad2(eff.mi) + '</li>');
-    } else {
-      chips.push('<li>경도 보정 없음 (표준시 기준)</li>');
-    }
-    chips.push('<li>자시 구분 ' + ({ jo: '조자시', ya: '야자시', tong: '통자시' }[c.dayBoundaryKey]) + '</li>');
-    var tzApplied = 0;
-    if (c.input.dst && c.trueSolar.dstApplied) { chips.push('<li class="chip-strong">서머타임 적용 (+1시간)</li>'); tzApplied++; }
-    if (c.input.histStd && c.trueSolar.histOffsetMin === 510) { chips.push('<li class="chip-strong">과거 표준시 +8:30 적용</li>'); tzApplied++; }
-    if (tzApplied === 0) {
-      if (c.input.dst || c.input.histStd) chips.push('<li>서머타임·과거 표준시 보정 켜짐 (해당 없음)</li>');
-      else chips.push('<li>과거 시간 보정 꺼짐</li>');
-    }
 
-    var t = c.terms;
-    var monthBranch = c.pillars.month.branchH;
-    var termLine = '절기 경계: ' + t.prev.name + ' ' + t.prev.kst + ' ~ ' + t.next.name + ' ' + t.next.kst + ' 사이 출생 → 월지 <b>' + monthBranch + '</b>. ';
-    termLine += '대운수: ' + (c.luck.forward ? '다음 절 ' : '이전 절 ') + t.luckTerm.name + ' ' + t.luckTerm.kst + (c.luck.forward ? '까지 ' : '로부터 ') + t.luckDays.toFixed(2) + '일 ÷ 3 = ' + c.luck.startYears + '년 ' + c.luck.startMonths + '개월 ' + c.luck.startDays + '일 → 세는나이 <b>' + c.luck.startAge + '세</b>부터 (' + (c.luck.forward ? '순행' : '역행') + ').';
-    if (c.input.unknownTime) termLine += ' 시간을 모르므로 정오(12:00) 기준 근사치입니다.';
-
-    var warnHtml = '';
+    var warns = [];
+    if (c.input.unknownTime) warns.push('출생 시간을 몰라 시주를 제외하고 계산했습니다.');
     if (c.warnings && c.warnings.length) {
-      warnHtml = '<p class="summary-warnings">' + c.warnings.map(function (w) { return esc(w); }).join('<br>') + '</p>';
+      c.warnings.forEach(function (w) {
+        if (w.indexOf('날짜 경계') >= 0) warns.push('출생지 보정 시각이 날짜 경계를 넘어 ' + c.effective.y + '.' + pad2(c.effective.mo) + '.' + pad2(c.effective.d) + ' 기준으로 계산했습니다.');
+      });
     }
+    var warnHtml = warns.length ? '<p class="summary-warnings">' + warns.map(esc).join(' ') + '</p>' : '';
 
     $('#summary-card').innerHTML =
-      '<div class="verdict-head">' +
-        '<span class="verdict-name">' + nameHtml + '</span>' +
-        '<span class="verdict-gender">' + (c.gender === 'male' ? '남' : '여') + '</span>' +
-        '<span class="verdict-birth">' + birth + (lunarText ? '<span class="alt">· ' + lunarText + '</span>' : '') + '</span>' +
-      '</div>' +
-      '<ul class="chips">' + chips.join('') + '</ul>' +
-      '<p class="term-line">' + termLine + '</p>' +
+      '<span class="sum-name">' + nameHtml + '</span>' +
+      '<span class="sum-gender">' + (c.gender === 'male' ? '남' : '여') + '</span>' +
+      '<span class="sum-birth">' + birth + (lunarText ? '<span class="alt">· ' + lunarText + '</span>' : '') + '</span>' +
       warnHtml;
   }
 
@@ -361,14 +339,14 @@
 
   function renderLuck(c) {
     var lp = c.luck;
-    $('#luck-sub').textContent = '대운수 ' + lp.startAge + '세 (' + lp.startYears + '년 ' + lp.startMonths + '개월 ' + lp.startDays + '일 후 시작) · ' + (lp.forward ? '순행' : '역행') + ' · 세는나이 기준';
+    $('#luck-sub').textContent = lp.startAge + '세부터 · 세는나이 기준';
 
     var luckHtml = '<div class="luck-strip" role="group" aria-label="대운 10칸">' + lp.pillars.map(function (p, i) { return luckCellHtml(p, i); }).join('') + '</div>';
 
     var sw = state.sewun;
     var selLuck = lp.pillars[state.luckIndex];
     var sewunHtml = '<div class="sewun-block">' +
-      '<div class="sub-head"><h3>세운 <span>歲運</span></h3><p>' + sw[0].age + '세–' + sw[sw.length - 1].age + '세 (' + sw[0].year + '–' + sw[sw.length - 1].year + ') · ' + selLuck.stemH + selLuck.branchH + ' 대운 · 입춘 기준 · 연도를 누르면 월운이 바뀝니다</p></div>' +
+      '<div class="sub-head"><h3>세운 <span>歲運</span></h3><p>' + sw[0].age + '–' + sw[sw.length - 1].age + '세 (' + sw[0].year + '–' + sw[sw.length - 1].year + ') · ' + selLuck.stemH + selLuck.branchH + ' 대운 · 연도를 누르면 월운이 바뀝니다</p></div>' +
       '<div class="sewun-grid" role="group" aria-label="세운 10년">' + sw.map(yearCellHtml).join('') + '</div>' +
     '</div>';
 
@@ -377,7 +355,7 @@
     var yearGanji = selYearItem ? selYearItem.stemH + selYearItem.branchH : '';
     var nowMs = Date.now();
     var wolunHtml = '<div class="wolun-block">' +
-      '<div class="sub-head"><h3>월운 <span>月運</span></h3><p>' + state.selectedYear + ' ' + yearGanji + '년 · 절기(節) 기준 12달 · 현재 달 강조</p></div>' +
+      '<div class="sub-head"><h3>월운 <span>月運</span></h3><p>' + state.selectedYear + ' ' + yearGanji + '년 · 12달</p></div>' +
       '<div class="wolun-grid" role="group" aria-label="월운 12달">' + state.wolun.map(function (w, idx) { return monthCellHtml(w, idx, nowMs); }).join('') + '</div>' +
     '</div>';
 
@@ -418,7 +396,7 @@
 
   /* ───────── 간명지 (A4 한 장) ───────── */
   function printShinsal(list) {
-    if (!list || !list.length) return '<span style="color:#978b73">없음</span>';
+    if (!list || !list.length) return '<span class="sh-none">없음</span>';
     return list.map(function (n) { return '<span>' + n + '</span>'; }).join('');
   }
 
@@ -431,33 +409,22 @@
     var nameText = c.input.name || '이름 없음';
     var birthText = '양력 ' + s.y + '.' + pad2(s.mo) + '.' + pad2(s.d) + ' (' + s.weekday + ') ' + (c.input.unknownTime ? '시간 모름' : pad2(s.hour) + ':' + pad2(s.minute));
     var lunarText = c.lunar ? '음력 ' + c.lunar.year + '.' + pad2(c.lunar.month) + '.' + pad2(c.lunar.day) + (c.lunar.isLeapMonth ? ' 윤달' : ' 평달') : '—';
-    var corrParts = [];
-    if (c.trueSolar.applied) {
-      corrParts.push(c.region.name + ' 진태양시 ' + signed(c.trueSolar.lonMin, 1) + (c.input.eot ? ' + 균시차 ' + signed(c.trueSolar.eotMin, 1) : ' (균시차 미적용)'));
-    } else corrParts.push('경도 보정 없음(표준시)');
-    corrParts.push({ jo: '조자시', ya: '야자시', tong: '통자시' }[c.dayBoundaryKey]);
-    if (c.input.dst && c.trueSolar.dstApplied) corrParts.push('서머타임 +1시간 적용');
-    else if (c.input.dst) corrParts.push('서머타임 보정');
-    if (c.input.histStd) corrParts.push(c.trueSolar.histOffsetMin === 510 ? '과거 표준시 +8:30 적용' : '과거 표준시 보정');
-    var eff = c.effective;
-    corrParts.push('적용 시각 ' + eff.y + '.' + pad2(eff.mo) + '.' + pad2(eff.d) + ' ' + pad2(eff.h) + ':' + pad2(eff.mi));
 
     var infoHtml =
-      '<div class="sh-meta"><span>역림만세력 易林萬歲曆</span><span>' + issueDate + ' 작성</span></div>' +
+      '<div class="sh-meta"><span class="sh-brand">역림만세력 <span lang="zh-Hant">易林萬歲曆</span></span><span>' + issueDate + '</span></div>' +
       '<div class="sh-title"><span class="t-hanja">四柱八字 簡明紙</span><span class="t-ko">역림만세력 간명지</span></div>' +
       '<dl class="sh-info">' +
         '<div class="row"><dt>성명</dt><dd><b>' + esc(nameText) + '</b></dd></div>' +
         '<div class="row"><dt>성별</dt><dd>' + (c.gender === 'male' ? '남' : '여') + ' · 일간 ' + dm.stemH + '(' + dm.stemKo + ') ' + dm.elem + ' ' + dm.yinYang + '</dd></div>' +
         '<div class="row"><dt>양력</dt><dd>' + birthText + '</dd></div>' +
         '<div class="row"><dt>음력</dt><dd>' + lunarText + '</dd></div>' +
-        '<div class="row wide"><dt>보정</dt><dd>' + esc(corrParts.join(' · ')) + '</dd></div>' +
       '</dl>';
 
     var wk = [];
     wk.push('<div class="sh-row head"><div class="sh-label"></div>' + POS.map(function (p) {
-      return '<div class="sh-cell"><span class="p-ko">' + p.ko + '</span><span class="p-hj">' + p.hanja + '</span></div>';
+      return '<div class="sh-cell' + (p.key === 'day' ? ' is-day' : '') + '"><span class="p-ko">' + p.ko + '</span><span class="p-hj">' + p.hanja + '</span></div>';
     }).join('') + '</div>');
-    function cell(fn) { return POS.map(function (pos) { var pl = c.pillars[pos.key]; return '<div class="sh-cell">' + (pl ? fn(pl, pos) : '<span style="color:#978b73">—</span>') + '</div>'; }).join(''); }
+    function cell(fn) { return POS.map(function (pos) { var pl = c.pillars[pos.key]; return '<div class="sh-cell">' + (pl ? fn(pl, pos) : '<span class="sh-none">—</span>') + '</div>'; }).join(''); }
     wk.push('<div class="sh-row"><div class="sh-label">천간<small>天干</small></div>' + cell(function (p) {
       return '<span class="s-tg">' + p.tenGodStem + '</span><img class="s-glyph" src="' + CHAR_SRC[p.stemH] + '" alt="' + p.stemH + '"><span class="s-el ' + ELEM_CLASS[p.elemStem] + '">' + p.elemStem + '</span>';
     }) + '</div>');
@@ -475,16 +442,17 @@
     var oh = '<div class="sh-ohaeng"><span class="oh-title">오행 분포</span>' + E.ELEMS.map(function (e) {
       var n = c.elements[e];
       return '<span class="oh-item ' + ELEM_KEY[e] + '"><span>' + e + ' ' + n + '</span><span class="oh-bar"><i style="width:' + Math.round(n / max * 100) + '%"></i></span></span>';
-    }).join('') + '<span class="oh-yy">음양 양 ' + c.yinYang['양'] + ' · 음 ' + c.yinYang['음'] + ' · 공망 ' + c.voidBranches.join(' ') + ' (' + c.letterCount + '글자' + (c.input.unknownTime ? ', 시간 미상' : '') + ')</span></div>';
+    }).join('') + '<span class="oh-yy">음양 양 ' + c.yinYang['양'] + ' · 음 ' + c.yinYang['음'] + ' · 공망 ' + c.voidBranches.join(' ') + '</span></div>';
 
-    var luckHtml = '<div class="sh-section-title">大運 <small>' + (lp.forward ? '순행' : '역행') + ' · 대운수 ' + lp.startAge + '세(' + lp.startYears + '년 ' + lp.startMonths + '개월 ' + lp.startDays + '일) · 세는나이 기준</small></div>' +
+    var selLuck = lp.pillars[state.luckIndex];
+    var luckHtml = '<div class="sh-section-title">大運 <small>' + lp.startAge + '세 시작 · 세는나이</small></div>' +
       '<div class="sh-luck">' + lp.pillars.map(function (p, i) {
         var cls = 'lk' + (i === state.ctx.luckIndex ? ' is-now' : '') + (i === state.luckIndex ? ' is-sel' : '');
         return '<div class="' + cls + '"><span class="lk-age">' + p.age + '세</span><span class="lk-gj">' + p.stemH + p.branchH + '</span><span class="lk-yr">' + p.startYear + '–' + p.endYear + '</span><span class="lk-tg">' + p.tenGodStem + '</span></div>';
       }).join('') + '</div>';
 
     var sw = state.sewun;
-    var seunHtml = '<div class="sh-section-title">歲運 <small>' + sw[0].age + '–' + sw[sw.length - 1].age + '세 (' + sw[0].year + '–' + sw[sw.length - 1].year + ') · ' + lp.pillars[state.luckIndex].stemH + lp.pillars[state.luckIndex].branchH + ' 대운 · 입춘 기준</small></div>' +
+    var seunHtml = '<div class="sh-section-title">歲運 <small>' + sw[0].age + '–' + sw[sw.length - 1].age + '세 (' + sw[0].year + '–' + sw[sw.length - 1].year + ') · ' + selLuck.stemH + selLuck.branchH + ' 대운</small></div>' +
       '<div class="sh-segun">' + sw.map(function (s2) {
         return '<div class="sg' + (s2.year === state.ctx.curYear ? ' is-now' : '') + '"><span class="g-yr">' + s2.year + '</span><span class="g-gj">' + s2.stemH + s2.branchH + '</span><span class="g-tg">' + s2.tenGodStem + '/' + s2.tenGodBranch + '</span></div>';
       }).join('') + '</div>';
@@ -492,13 +460,13 @@
     var selYearItem = null;
     for (var i = 0; i < sw.length; i++) if (sw[i].year === state.selectedYear) selYearItem = sw[i];
     var yg = selYearItem ? selYearItem.stemH + selYearItem.branchH : '';
-    var wolunHtml = '<div class="sh-section-title">月運 <small>' + state.selectedYear + ' ' + yg + '년 · 절기 기준 12달</small></div>' +
+    var wolunHtml = '<div class="sh-section-title">月運 <small>' + state.selectedYear + ' ' + yg + '년 · 12달</small></div>' +
       '<div class="sh-wolun">' + state.wolun.map(function (w, idx) {
         var cls = 'wm' + (state.selectedYear === state.ctx.monthYear && idx === state.ctx.monthIndex ? ' is-now' : '');
         return '<div class="' + cls + '"><span class="w-nm">' + w.name + '</span><span class="w-dt">' + w.from + '–' + w.to + '</span><span class="w-gj">' + w.stemH + w.branchH + '</span><span class="w-tg">' + w.tenGodStem + '/' + w.tenGodBranch + '</span></div>';
       }).join('') + '</div>';
 
-    var footHtml = '<div class="sh-foot"><span>계산 기준: 한국천문연구원(KASI) 24절기 절입표 · 음양력 변환 manseryeok v2.0 (MIT) · 브라우저 내 계산</span><span>전통 명리 계산 자료 · 참고용</span></div>';
+    var footHtml = '<div class="sh-foot"><span>역림만세력 易林萬歲曆</span><span>전통 명리 계산 참고용</span></div>';
 
     sheet.innerHTML = infoHtml + '<div class="sh-wonguk">' + wk.join('') + '</div>' + oh + luckHtml + seunHtml + wolunHtml + footHtml;
   }
