@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>QA 반응형 점검</title>
+<style>
+  body { margin: 0; font: 12px/1.5 monospace; background: #fff; }
+  pre { margin: 0; padding: 8px; white-space: pre-wrap; background: #eef; border-bottom: 1px solid #999; }
+  .row { display: flex; gap: 8px; align-items: flex-start; }
+  iframe { border: 1px solid #888; display: block; flex: none; }
+</style>
+</head>
+<body>
+<pre id="out">running...</pre>
+<div class="row">
+  <iframe id="f1280" width="1280" height="3500" src="/"></iframe>
+  <iframe id="f390" width="390" height="3500" src="/"></iframe>
+</div>
+<script>
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+async function prep(f) {
+  const d = f.contentDocument, w = f.contentWindow;
+  await wait(1400);
+  d.querySelector('#f-name').value = '테스트';
+  const y = d.querySelector('#f-year'); y.value = '1982'; y.dispatchEvent(new w.Event('change'));
+  const mo = d.querySelector('#f-month'); mo.value = '4'; mo.dispatchEvent(new w.Event('change'));
+  d.querySelector('#f-day').value = '22';
+  d.querySelector('#f-hour').value = '14'; d.querySelector('#f-minute').value = '45';
+  const rg = d.querySelector('#f-region'); rg.value = 'seoul'; rg.dispatchEvent(new w.Event('change'));
+  d.querySelector('#chart-form').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true }));
+  await wait(500);
+}
+function measure(f, label) {
+  const d = f.contentDocument, w = f.contentWindow, de = d.documentElement;
+  const over = [];
+  d.querySelectorAll('body *').forEach(function (el) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && (r.right > w.innerWidth + 0.5 || r.left < -0.5)) {
+      let p = el.parentElement, skip = false;
+      while (p) { const cs = w.getComputedStyle(p); if (/(auto|scroll|hidden)/.test(cs.overflowX)) { skip = true; break; } p = p.parentElement; }
+      if (!skip) over.push(el.tagName.toLowerCase() + '.' + String(el.className || el.id).slice(0, 30) + '@' + Math.round(r.right));
+    }
+  });
+  const imgs = Array.from(d.querySelectorAll('img'));
+  const loaded = imgs.filter(function (i) { return i.complete && i.naturalWidth > 0; }).length;
+  const uniq = new Set(imgs.map(function (i) { return i.getAttribute('src'); })).size;
+  const summary = d.querySelector('#summary-card').textContent.replace(/\s+/g, ' ').slice(0, 170);
+  const ganji = Array.from(d.querySelectorAll('.wk-stem img, .wk-branch img')).map(function (i) { return i.alt; }).join(' ');
+  return label + ': innerWidth=' + w.innerWidth + ' docScrollWidth=' + de.scrollWidth + ' bodyScrollWidth=' + d.body.scrollWidth +
+    ' docScrollHeight=' + de.scrollHeight + ' | imgs ' + loaded + '/' + imgs.length + ' unique=' + uniq +
+    ' | overflow=' + over.length + ' ' + over.slice(0, 8).join(', ') +
+    ' | 원국(시일월년)=' + ganji + ' | ' + summary;
+}
+(async function () {
+  const out = document.getElementById('out'); const lines = [];
+  for (const pair of [['f1280', '1280'], ['f390', '390']]) {
+    const f = document.getElementById(pair[0]);
+    await wait(1600);
+    await prep(f);
+    lines.push(measure(f, pair[1]));
+  }
+  const d1280 = document.getElementById('f1280').contentDocument;
+  const sheet = d1280.querySelector('#print-sheet');
+  lines.push('sheet: chars=' + (sheet ? sheet.textContent.length : 'none') + ' glyphImgs=' + (sheet ? sheet.querySelectorAll('img.s-glyph').length : 0));
+  // 대운 클릭 후 세운·월운 연동 확인 (1280 프레임)
+  const f1280 = document.getElementById('f1280');
+  const luck2 = d1280.querySelector('[data-luck="2"]');
+  luck2.dispatchEvent(new f1280.contentWindow.Event('click', { bubbles: true }));
+  await wait(100);
+  lines.push('after luck#2 click: selected=' + d1280.querySelector('.luck-cell.is-selected').getAttribute('data-luck') +
+    ' sewun=' + Array.from(d1280.querySelectorAll('.year-cell')).map(function (e) { return e.getAttribute('data-year'); }).join(','));
+  const y2010 = d1280.querySelector('[data-year="2010"]');
+  y2010.dispatchEvent(new f1280.contentWindow.Event('click', { bubbles: true }));
+  await wait(100);
+  lines.push('after 2010 click: months=' + Array.from(d1280.querySelectorAll('.month-cell .mc-ganji')).map(function (e) { return e.textContent; }).join(' '));
+  out.textContent = lines.join('\n');
+  document.title = 'QA-DONE';
+})();
+</script>
+</body>
+</html>
