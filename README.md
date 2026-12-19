@@ -40,6 +40,12 @@ npm install jsdom && node scripts/smoke.js          # jsdom 화면 스모크 테
 
 Cloudflare Pages 프로젝트 `yeokrim-manse`가 이 저장소의 `main` 브랜치 `site/` 디렉터리를 배포합니다.
 
+라이브 확인(2026-12-19): https://yeokrim-manse.pages.dev
+- PC 1280px · 모바일 390px 모두 가로 넘침 0px, 22자 붓글씨 이미지 전부 로드
+- `1982-04-22 14:45 남` → 년주 壬戌 / 월주 甲辰 / 일주 乙亥 / 시주 癸未, 대운 5 乙巳 · 15 丙午 · 25 丁未 · 35 戊申 · 45 己酉(2026년 강조) · 55 庚戌
+- 간명지 인쇄 PDF: A4 210×297mm 1장
+- 대운 클릭 → 세운 10년, 세운 클릭 → 월운 12달 연동, 명식 저장/불러오기(localStorage), AI 프롬프트 복사 동작
+
 ## 라이선스
 
 - 사이트 코드: MIT (`LICENSE`)
