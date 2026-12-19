@@ -12,7 +12,7 @@ function run() {
 const d = w.document;
 const $ = s => d.querySelector(s);
 function assert(name, cond, extra) { console.log((cond ? 'OK ' : 'FAIL ') + name + (cond ? '' : ' :: ' + (extra || ''))); if (!cond) process.exitCode = 1; }
-assert('init computed result', !$('#result').hidden, 'result hidden');
+assert('init shows form view only (no default chart)', $('#result').hidden === true && !d.body.classList.contains('is-result'), 'result should stay hidden at init');
 assert('default year select 1990', $('#f-year').value === '1990');
 console.log('summary default:', $('#summary-card').textContent.replace(/\s+/g, ' ').slice(0, 200));
 // fill 1982-04-22 14:45 male
@@ -23,6 +23,7 @@ $('#f-day').value = '22';
 $('#f-hour').value = '14';
 $('#f-minute').value = '45';
 $('#chart-form').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true }));
+assert('submit switches to result view', $('#result').hidden === false && d.body.classList.contains('is-result'), 'view not switched');
 const sum = $('#summary-card').textContent.replace(/\s+/g, ' ');
 console.log('SUMMARY:', sum);
 const wk = $('#wonguk-body').textContent.replace(/\s+/g, ' ');
@@ -57,6 +58,9 @@ $('#f-region').value = 'seoul'; $('#f-region').dispatchEvent(new w.Event('change
 console.log('adv summary:', $('#adv-summary').textContent);
 $('#chart-form').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true }));
 console.log('SEOUL SUMMARY:', $('#summary-card').textContent.replace(/\s+/g, ' ').slice(0, 300));
+// re-input button -> back to form view
+$('#btn-reinput').dispatchEvent(new w.Event('click', { bubbles: true }));
+assert('reinput returns to form view', $('#result').hidden === true && !d.body.classList.contains('is-result'), 'reinput failed');
 // reset
 $('#btn-reset').dispatchEvent(new w.Event('click', { bubbles: true }));
 assert('reset -> 1990', $('#f-year').value === '1990');

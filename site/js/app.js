@@ -196,9 +196,9 @@
     renderLuck(chart);
     renderPrintSheet(chart);
     $('#result').hidden = false;
+    document.body.classList.add('is-result');
     if (shouldScroll) {
-      var top = $('#summary-card').getBoundingClientRect().top + window.pageYOffset - 14;
-      window.scrollTo({ top: top, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
     return true;
   }
@@ -644,8 +644,13 @@
     $('#btn-reset').addEventListener('click', function () {
       setInput(DEFAULTS);
       $('#form-error').textContent = '';
-      computeAndRender(getInput(), false);
       setStatus('');
+    });
+    $('#btn-reinput').addEventListener('click', function () {
+      document.body.classList.remove('is-result');
+      $('#result').hidden = true;
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      var fy = $('#f-year'); if (fy && fy.focus) fy.focus({ preventScroll: true });
     });
 
     $('#btn-copy').addEventListener('click', doCopy);
@@ -678,7 +683,9 @@
       }
     });
 
-    computeAndRender(getInput(), false);
+    /* 첫 화면은 입력 폼만 보여준다 — 기본 만세력 결과표는 자동 계산하지 않는다. */
+    document.body.classList.remove('is-result');
+    $('#result').hidden = true;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

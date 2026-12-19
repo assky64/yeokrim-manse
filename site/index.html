@@ -9,6 +9,8 @@
 <meta property="og:title" content="역림만세력 易林萬歲曆">
 <meta property="og:description" content="한국천문연구원 24절기 기준 사주 만세력. 원국·십신·지장간·12운성·신살·대운·세운·월운 계산, A4 간명지 인쇄.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://yeokrim-manse.pages.dev/img/hero-ink.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,13 +34,19 @@
 
 <main class="wrap">
 
+  <div id="input-view">
+
   <section class="hero" aria-labelledby="hero-title">
-    <h1 id="hero-title">역림만세력 <span class="hero-hanja" lang="zh-Hant">易林萬歲曆</span></h1>
-    <p class="hero-lead">생년월일시를 넣으면 사주 원국·십신·지장간·12운성·신살과 대운·세운·월운을 계산합니다. 간명지는 A4 한 장으로 인쇄하거나 PDF로 저장할 수 있습니다.</p>
-    <p class="hero-sub">입력한 정보는 서버로 보내지 않고 이 브라우저 안에서만 계산합니다.</p>
+    <div class="hero-copy">
+      <p class="hero-kicker">四柱八字 · 大運 · 歲運 · 月運</p>
+      <h1 id="hero-title">역림만세력 <span class="hero-hanja" lang="zh-Hant">易林萬歲曆</span></h1>
+      <p class="hero-lead">생년월일시를 넣으면 사주 원국·십신·지장간·12운성·신살과 대운·세운·월운을 계산합니다. 간명지는 A4 한 장으로 인쇄하거나 PDF로 저장할 수 있습니다.</p>
+      <p class="hero-sub">입력한 정보는 서버로 보내지 않고 이 브라우저 안에서만 계산합니다.</p>
+    </div>
+    <img class="hero-art" src="img/hero-ink.jpg" alt="" width="1024" height="915" decoding="async" fetchpriority="high">
   </section>
 
-  <form id="chart-form" class="card form-card" autocomplete="off" novalidate>
+  <form id="chart-form" class="card form-card" autocomplete="off" novalidate> 
     <div class="form-grid">
       <label class="field field-name" for="f-name">
         <span class="field-label">이름 <em>선택</em></span>
@@ -128,7 +136,20 @@
     </div>
   </form>
 
+  </div><!-- /#input-view -->
+
   <section id="result" class="result" aria-live="polite" hidden>
+
+    <div class="result-bar card">
+      <div class="rb-brand">
+        <img class="rb-art" src="img/result-ink.jpg" alt="" width="1024" height="1024" decoding="async">
+        <div class="rb-text">
+          <p class="rb-title">역림만세력 <span lang="zh-Hant">易林萬歲曆</span> <em>간명지</em></p>
+          <p class="rb-sub">사주 원국 · 십신 · 지장간 · 12운성 · 신살 · 대운 · 세운 · 월운</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-reinput" id="btn-reinput">다시 입력하기</button>
+    </div>
 
     <section class="card block summary-card" id="summary-card" aria-label="입력 요약"></section>
 
